@@ -5,9 +5,6 @@ A step by step guide to accompany README implementation and configuration based 
 * Follow installation guide in README.  Reiterated below so you do not have to page jump.
 
 Add this line to your application's Gemfile:
-```
-file path: app_name/Gemfile
-```
 
 ```
 gem 'hyrax-doi'
