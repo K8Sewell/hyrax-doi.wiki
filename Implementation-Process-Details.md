@@ -47,11 +47,13 @@ If not using DataCite DOIs:
 rails g hyrax:doi:add_to_work_type MyWorkType
 ```
 
-This will add 2 properties to your model: `doi` and `doi_status_when_public`  At this point you could load your app and see the new DOI fields on the edit/new form for work types but there is currently no connection to the DOI Registration Agent (RA).
+* This will add 2 properties to your worktype's model: `doi` and `doi_status_when_public`  At this point you could load your app and see the new DOI fields on the edit/new form for work types but there is currently no connection to the DOI Registration Agent (RA).
+* It will also add the DOI behavior to the worktype's presenter and you'll see the value of that in Step 6.
+* Worth noting that if you are working with DataCite DOIs and your work types do not have `publisher` metadata you'll need to add those to the form for the autofill button to be able to drop the value of publisher from DataCite into that field.
 
 ## Step 4
 Set up connection to DOI Registration Agent.  
-* Get test credentials from RA of choice - in this example we will use [DataCite](https://datacite.org/) and their test site [Fabrica](https://doi.test.datacite.org/).
+* Get credentials from RA of choice - in this example we will use [DataCite](https://datacite.org/) and their test site [Fabrica](https://doi.test.datacite.org/).
 * Obtain testing credentials from your RA administrator or request direct from support@datacite.org.
 * Obtain production credentials from your RA administrator.
 * Add the credentials to your application's `.env` or where ever your credentials are stored.  Note that if that place is not in your `.env` file then be sure to update the location added by the generate command earlier in `config/initializers/hyrax-doi.rb` by default it looks like this if you generated with the `--datacite` flag.
@@ -91,4 +93,60 @@ Hyrax::DOI::DataCiteRegistrar.mode = :production
 What will this change?  There are different urls that DataCite uses for production and testing.  This configuration can be found in the [Hyrax DOI gem's service for DataCite](https://github.com/samvera-labs/hyrax-doi/blob/main/app/services/hyrax/doi/datacite_client.rb).
 
 ## Step 9
+Add DOI actor to Hyrax initialize process.
+
+In `app_name/config/initializers/hyrax.rb` add this line before the end of config block.
+
+```
+Hyrax.config do |config|
+# 
+#
+    Hyrax::CurationConcern.actor_factory.insert_after(Hyrax::Actors::InitializeWorkflowActor, Hyrax::Actors::DOIActor)
+end
+
+```
+
+
+## Step 10
 Restart your application and test out the autofill and draft DOI features.
+
+
+# Optional Configuration
+## Override Form View
+### Step 1
+Configure a helper to add doi to the new/edit form tabs
+
+Create the file `app_name/app/helpers/hyrax/doi/work_form_helper.rb` with the sample content below.
+```
+# frozen_string_literal: true
+
+module Hyrax
+  module DOI
+    module WorkFormHelper
+      def form_tabs_for(form:)
+        if form.model_class.ancestors.include? Hyrax::DOI::DOIBehavior
+          # TODO: Add check for feature flipper?
+          super.append("doi")
+        else
+          super
+        end
+      end
+    end
+  end
+end
+```
+### Step 2
+Override the Hyrax DOI gem's partials.
+
+Create the following 2 files: `app_name/app/views/records/edit_forms/_doi.html.erb` and `app_name/app/views/records/edit_forms/_doi_status_when_public.html.erb`
+
+Fill both files with the contents below.
+```
+<% nil %>
+```
+
+
+# Note on Testing
+## DataCite Testing
+
+In some cases the DataCite DOI RA credentials are stored in encrypted helm charts to carry these values to staging servers.  To run DOI specs locally you will also need to replace the `placeholder` values in your local `.env` file.  If there is a test stage to your deployment process you'll need to make sure these credentials are available to the CI you're using as well.
