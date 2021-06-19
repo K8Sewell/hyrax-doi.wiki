@@ -147,6 +147,7 @@ Fill both files with the contents below.
 
 
 # Note on Testing
+
 ## DataCite Testing
 
 In some cases the DataCite DOI RA credentials are stored in encrypted helm charts to carry these values to staging servers.  To run DOI specs locally you will also need to replace the `placeholder` values in your local `.env` file.  If there is a test stage to your deployment process you'll need to make sure these credentials are available to the CI you're using as well.
