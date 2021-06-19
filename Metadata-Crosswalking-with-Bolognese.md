@@ -1,16 +1,14 @@
 # Summary
-How does your Hyrax application's metadata connect to the metadata from your DOI source?  It does so with your help.  Customize how metadata from [DOI Registration Agent](https://www.doi.org/registration_agencies.html) is mapped to application's metadata with the Bolognese gem and the addition of custom reader and writer to your Hyrax application to work with the Hyrax-DOI gem.
+How does your Hyrax application's metadata connect to the metadata from your DOI source?  It does so with your help.  Customize how metadata from [DOI Registration Agent](https://www.doi.org/registration_agencies.html) is mapped to application's metadata by adding a custom reader and writer to your Hyrax application.
 
 ## Implementation
-Developer should be between adding the DOI RA credentials and adding the DOI field to the single work show page.  In the Hyrax application's `app/services` folder add inside the `services` folder a folder called `bolognese` and this is where your custom readers and writers will reside.
+Developer should be between adding the DOI RA credentials and adding the DOI field to the single work show page.  
 
 
 ## Custom Reader
 This is a sample reader and will need to change based on what metadata is in use for your particular instance of Hyrax.
-```
-file path: app/services/bolognese/readers/hyrax_work_reader.rb
-```
-Yes, you will need to create the `readers` folder and put this file inside that.
+`file path: app/services/bolognese/readers/hyrax_work_reader.rb` 
+
 ```
 # frozen_string_literal: true
 require 'bolognese'
@@ -116,10 +114,8 @@ end
 
 ## Custom Writer
 This is a sample writer and will need to change based on what metadata is in use for your particular instance of Hyrax.
-```
-file path: app/services/bolognese/writers/hyrax_work_reader.rb
-```
-Yes, you will need to create the `writers` folder and put this file inside that.
+`file path: app/services/bolognese/writers/hyrax_work_reader.rb`
+
 ```
 # frozen_string_literal: true
 require 'bolognese'
